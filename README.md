@@ -1,109 +1,44 @@
-# RentalEase – Bike Rental Platform
+# RentalEase - Bike Rental Platform
 
-RentalEase is a bike rental web application designed for a Bengaluru-based bike rental startup. It aims to make browsing bikes and booking rentals simple and convenient.
+RentalEase is a Laravel-based bike rental web application designed for a Bengaluru-based startup. Customers can browse bikes, check availability and submit rental bookings.
 
 ## Project Overview
 
-The application is being developed using Laravel and modern frontend tools.
+The application allows customers to explore available bikes, select rental dates and manage their bookings.
 
-### Current Features – Week 1
+## Features
 
+### Frontend
 - Home page with introductory content.
-- Browse Bikes page with sample bike listings.
-- Bike cards displaying images, rental prices and booking buttons.
-- Account page with Sign In and Create Account forms.
-- Responsive layouts for desktop and mobile screens.
-- Laravel routing and Blade-based page structure.
+- Browse Bikes page with bike listings.
+- Bike cards with images and rental prices.
+- Sign In and Create Account pages.
+- Responsive page layouts.
 
-### Planned Features
-
-- User registration and authentication.
+### Backend
+- User registration, login and logout.
 - Database-backed bike listings.
-- Date-based bike availability.
-- Booking creation and confirmation emails.
-- Prevention of double bookings.
-- Admin dashboard for managing bikes and bookings.
+- Bike and Booking models.
+- Date-based bike availability checking.
+- Authenticated booking creation.
+- Automatic rental price calculation.
+- Customer booking history.
+- Prevention of overlapping bookings.
 
-*Planned features are not yet implemented.*
+Week 2 - Backend Implementation`n`n- User registration, login and logout.`n- Database-backed bike listings.`n- Bike availability API: GET /api/bikes/{bikeId}/availability`n- Bike listing API: GET /api/bikes`n- Authenticated booking creation and booking history.`n- Prevention of overlapping bookings.`n- Automated tests: 8 passed.`n`n### Pending Features`n- Booking confirmation emails.`n- Admin dashboard and date blocking.`n- Further mobile responsiveness verification."
+## API Endpoints
 
-## Tech Stack
+- GET /api/bikes - List available bikes.
+- GET /api/bikes/{bikeId}/availability - Check bike availability.
 
-- PHP 8.5
-- Laravel 13
-- Blade
-- HTML
-- CSS
-- JavaScript
-- Vite
-- SQLite (current local development database)
+## Testing
 
-## Getting Started
+Run tests using: php artisan test
 
-### Prerequisites
+Latest verified result: 8 tests passed.
 
-- PHP 8.5 or compatible version
-- Composer
-- Node.js and npm
+## Pending Features
 
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone YOUR_REPOSITORY_URL
-   cd rental_ease
-   ```
-
-2. Install PHP dependencies:
-
-   ```bash
-   composer install
-   ```
-
-3. Create the environment file:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   On Windows PowerShell, use:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-4. Generate the application key:
-
-   ```bash
-   php artisan key:generate
-   ```
-
-5. Install frontend dependencies:
-
-   ```bash
-   npm install
-   ```
-
-6. Build frontend assets:
-
-   ```bash
-   npm run build
-   ```
-
-7. Start the development server:
-
-   ```bash
-   php artisan serve
-   ```
-
-8. Open `http://127.0.0.1:8000` in your browser.
-
-## Project Status
-
-**Week 1 – Project Setup and UI Skeleton: Completed**
-
-Development and integration of backend functionality will continue in subsequent milestones.
-
-## License
-
-This project is developed as part of an internship client project.
+- Booking confirmation emails.
+- Admin dashboard and date blocking.
+- Mobile responsiveness verification.
