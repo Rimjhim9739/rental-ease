@@ -26,6 +26,21 @@ class BookingApiTest extends TestCase
         ]);
     }
 
+    // Test 1: Get all available bikes
+    public function test_bikes_api_returns_available_bikes(): void
+    {
+        $bike = $this->createBike();
+
+        $response = $this->getJson('/api/bikes');
+
+        $response->assertOk()
+            ->assertJsonFragment([
+                'id' => $bike->id,
+                'name' => 'Test Royal Enfield',
+            ]);
+    }
+
+    // Test 2: Check availability for free dates
     public function test_availability_api_returns_available_for_free_dates(): void
     {
         $bike = $this->createBike();
@@ -47,6 +62,7 @@ class BookingApiTest extends TestCase
             ]);
     }
 
+    // Test 3: Customer can create a booking
     public function test_customer_can_create_a_booking(): void
     {
         $user = User::factory()->create();
@@ -72,6 +88,7 @@ class BookingApiTest extends TestCase
         ]);
     }
 
+    // Test 4: Prevent overlapping bookings
     public function test_customer_cannot_book_already_reserved_dates(): void
     {
         $user = User::factory()->create();
