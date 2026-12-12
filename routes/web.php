@@ -5,13 +5,14 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\AdminController;
 
 // Public pages
 Route::get('/', [PageController::class, 'home'])->name('home');
 
 Route::get('/bikes', [PageController::class, 'bikes'])->name('bikes');
 
-// Authentication pages and actions
+// Customer authentication
 Route::get('/account', [PageController::class, 'account'])
     ->middleware('guest')
     ->name('account');
@@ -30,17 +31,27 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // Customer booking routes
 Route::middleware('auth')->group(function () {
-
-    // Open the booking form for a selected bike
     Route::get('/bikes/{bikeId}/book', [BookingController::class, 'create'])
         ->name('bookings.create');
 
-    // Submit a bike booking
     Route::post('/bookings', [BookingController::class, 'store'])
         ->name('bookings.store');
 
-    // View personal booking history
     Route::get('/my-bookings', [BookingController::class, 'index'])
         ->name('bookings.index');
+});
 
+// Admin login routes
+Route::middleware('guest')->group(function () {
+    Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])
+        ->name('admin.login');
+
+    Route::post('/admin/login', [AuthController::class, 'adminLogin'])
+        ->name('admin.login.submit');
+});
+
+// Protected admin routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])
+        ->name('dashboard');
 });
