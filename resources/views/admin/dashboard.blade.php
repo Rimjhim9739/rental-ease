@@ -68,9 +68,27 @@
             border-radius: 12px;
             box-shadow: 0 3px 12px rgba(0,0,0,.05);
             overflow-x: auto;
+            margin-bottom: 25px;
         }
 
-        .section h2 { margin-bottom: 20px; }
+        .section h2 { margin-bottom: 15px; }
+
+        .section-description {
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+
+        .action-link {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        .action-link:hover { background: #1d4ed8; }
 
         table {
             width: 100%;
@@ -129,6 +147,25 @@
         </div>
     </div>
 
+    <!-- Fleet Management -->
+    <section class="section">
+        <h2>Fleet Management</h2>
+        <p class="section-description">
+            Add new bikes, update bike information, manage availability and maintain your fleet.
+        </p>
+
+        <a href="{{ route('admin.bikes.index') }}" class="action-link">
+            Manage Bikes
+        </a>
+
+        <a href="{{ route('admin.bikes.create') }}"
+           class="action-link"
+           style="margin-left: 8px;">
+            + Add New Bike
+        </a>
+    </section>
+
+    <!-- Recent Bookings -->
     <section class="section">
         <h2>Recent Bookings</h2>
 

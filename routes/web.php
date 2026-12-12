@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminBikeController;
 
 // Public pages
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -51,7 +52,15 @@ Route::middleware('guest')->group(function () {
 });
 
 // Protected admin routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])
-        ->name('dashboard');
-});
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])
+            ->name('dashboard');
+
+        // Admin bike management
+        Route::resource('bikes', AdminBikeController::class)
+            ->except(['show']);
+    });
