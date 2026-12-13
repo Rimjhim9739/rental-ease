@@ -39,6 +39,4 @@ document.querySelectorAll('[data-account-tab]').forEach((button) => {
     button.addEventListener('click', () => showAccountForm(button.dataset.accountTab));
 });
 
-document.querySelectorAll('.account-form').forEach((form) => {
-    form.addEventListener('submit', (event) => event.preventDefault());
-});
+

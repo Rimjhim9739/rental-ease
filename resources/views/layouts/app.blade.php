@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +14,11 @@
         <div class="container nav-wrap">
             <a class="brand" href="{{ route('home') }}" aria-label="RentalEase home">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none"><path d="M5 22.5 10 10h8l5 12.5M9 17h12M13 10l2-4h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M5 22.5 10 10h8l5 12.5M9 17h12M13 10l2-4h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="7" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/>
+                        <circle cx="25" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/>
+                    </svg>
                 </span>
                 <span>Rental<span class="brand-accent">Ease</span></span>
             </a>
@@ -28,7 +33,22 @@
                 <a href="{{ route('home') }}#how-it-works">How it works</a>
             </nav>
 
-            <a class="button button-dark nav-cta" href="{{ route('account') }}">Sign in <span aria-hidden="true">↗</span></a>
+            @auth
+                <div class="nav-cta">
+                    <span>Hi, {{ auth()->user()->name }}</span>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="button button-dark" type="submit">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            @else
+                <a class="button button-dark nav-cta" href="{{ route('account') }}">
+                    Sign in <span aria-hidden="true">↗</span>
+                </a>
+            @endauth
         </div>
     </header>
 
@@ -41,12 +61,17 @@
             <div class="footer-brand">
                 <a class="brand brand-light" href="{{ route('home') }}">
                     <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" fill="none"><path d="M5 22.5 10 10h8l5 12.5M9 17h12M13 10l2-4h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/></svg>
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M5 22.5 10 10h8l5 12.5M9 17h12M13 10l2-4h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="7" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/>
+                            <circle cx="25" cy="23" r="3" stroke="currentColor" stroke-width="2.5"/>
+                        </svg>
                     </span>
                     <span>Rental<span class="brand-accent">Ease</span></span>
                 </a>
                 <p>Your city, your pace. Find a ride that makes getting there part of the fun.</p>
             </div>
+
             <div class="footer-links">
                 <div>
                     <h2>Explore</h2>
@@ -56,15 +81,19 @@
                 <div>
                     <h2>Get started</h2>
                     <a href="{{ route('account') }}">Create an account</a>
-                    <a href="{{ route('account') }}">How it works</a>
+                    <a href="{{ route('home') }}#how-it-works">How it works</a>
                 </div>
             </div>
+
             <div class="footer-note">
                 <span class="eyebrow eyebrow-light">THE OPEN ROAD IS CALLING</span>
                 <p>Pick a bike. Pick a direction.<br>Make a day of it.</p>
-                <a class="text-link text-link-light" href="{{ route('bikes') }}">Find your ride <span aria-hidden="true">↗</span></a>
+                <a class="text-link text-link-light" href="{{ route('bikes') }}">
+                    Find your ride <span aria-hidden="true">↗</span>
+                </a>
             </div>
         </div>
+
         <div class="container footer-bottom">
             <span>© {{ date('Y') }} RentalEase. Made for the way you move.</span>
             <span>Ride easy. Ride happy.</span>
