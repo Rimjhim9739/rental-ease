@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
@@ -50,6 +51,38 @@ class AuthController extends Controller
 
         return redirect()->route('home')
             ->with('success', 'Welcome back to RentalEase!');
+    }
+
+    public function showAdminLogin(): View
+    {
+        return view('admin.login');
+    }
+
+    public function adminLogin(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = User::where('email', $credentials['email'])
+            ->first();
+
+        if (
+            ! $user ||
+            ! Hash::check($credentials['password'], $user->password) ||
+            ! $user->isAdmin()
+        ) {
+            throw ValidationException::withMessages([
+                'email' => 'Invalid administrator credentials.',
+            ]);
+        }
+
+        Auth::login($user);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
     }
 
     public function logout(Request $request): RedirectResponse
