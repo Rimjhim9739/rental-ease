@@ -1,44 +1,90 @@
-# RentalEase - Bike Rental Platform
+﻿# RentalEase - Bike Rental Platform
 
-RentalEase is a Laravel-based bike rental web application designed for a Bengaluru-based startup. Customers can browse bikes, check availability and submit rental bookings.
-
-## Project Overview
-
-The application allows customers to explore available bikes, select rental dates and manage their bookings.
+RentalEase is a Laravel-based bike rental web application designed for a Bengaluru-based startup. Customers can browse bikes, check availability, make bookings, and manage rentals.
 
 ## Features
 
-### Frontend
-- Home page with introductory content.
-- Browse Bikes page with bike listings.
-- Bike cards with images and rental prices.
-- Sign In and Create Account pages.
-- Responsive page layouts.
-
-### Backend
-- User registration, login and logout.
-- Database-backed bike listings.
-- Bike and Booking models.
-- Date-based bike availability checking.
-- Authenticated booking creation.
+### Customer Features
+- User registration, login, and logout.
+- Browse bikes with images and rental prices.
+- Check bike availability for selected dates.
+- Create rental bookings.
 - Automatic rental price calculation.
-- Customer booking history.
+- View booking history.
 - Prevention of overlapping bookings.
+- Booking confirmation email functionality.
 
-Week 2 - Backend Implementation`n`n- User registration, login and logout.`n- Database-backed bike listings.`n- Bike availability API: GET /api/bikes/{bikeId}/availability`n- Bike listing API: GET /api/bikes`n- Authenticated booking creation and booking history.`n- Prevention of overlapping bookings.`n- Automated tests: 8 passed.`n`n### Pending Features`n- Booking confirmation emails.`n- Admin dashboard and date blocking.`n- Further mobile responsiveness verification."
+### Admin Features
+- Admin dashboard and authentication.
+- Add, update, and delete bikes.
+- Block specific dates for individual bikes.
+- Unblock previously blocked dates.
+- Prevent bookings on admin-blocked dates.
+
 ## API Endpoints
 
-- GET /api/bikes - List available bikes.
-- GET /api/bikes/{bikeId}/availability - Check bike availability.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/bikes` | Retrieve bike listings |
+| GET | `/api/bikes/{bikeId}/availability` | Check bike availability |
+
+## Technology Stack
+- PHP
+- Laravel
+- SQLite
+- Blade Templates
+- HTML5, CSS3, JavaScript
+- PHPUnit
+
+## Installation
+
+1. Clone the repository:
+   `git clone https://github.com/Rimjhim9739/rental-ease.git`
+
+2. Install dependencies:
+   `composer install`
+
+3. Create your environment file:
+   `Copy-Item .env.example .env`
+
+4. Generate the application key:
+   `php artisan key:generate`
+
+5. Configure your database in `.env`.
+
+6. Run migrations:
+   `php artisan migrate`
+
+7. Start the development server:
+   `php artisan serve`
 
 ## Testing
 
-Run tests using: php artisan test
+Run the automated tests:
 
-Latest verified result: 8 tests passed.
+`php artisan test`
 
-## Pending Features
+Latest verified result: **19 tests passed**.
 
-- Booking confirmation emails.
-- Admin dashboard and date blocking.
-- Mobile responsiveness verification.
+Tests cover booking functionality, API availability, admin-blocked dates, and booking confirmation email dispatch.
+
+## Email Configuration
+
+Configure valid SMTP credentials in the deployment environment to enable actual email delivery.
+
+## Project Status
+
+Implemented:
+- Customer authentication and booking workflows.
+- Bike availability API.
+- Double-booking prevention.
+- Admin dashboard and bike management.
+- Admin date blocking.
+- Booking confirmation email functionality.
+- Automated tests.
+
+Production deployment and environment verification are pending.
+
+## Repository
+
+https://github.com/Rimjhim9739/rental-ease

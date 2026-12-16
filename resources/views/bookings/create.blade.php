@@ -1,58 +1,20 @@
-
 @extends('layouts.app')
-
-@section('title', 'Book ' . $bike->name)
-@section('meta_description', 'Choose your rental dates and book your ride with RentalEase.')
 
 @section('content')
 <section class="section">
     <div class="container">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">RESERVE YOUR RIDE</p>
-                <h1>Book your bike</h1>
+        <div class="booking-card">
+            <div class="booking-header">
+                <h1>Book {{ $bike->name }}</h1>
                 <p>Choose your dates and check availability before booking.</p>
             </div>
-            <a href="{{ route('bikes') }}" class="button button-outline">
-                Back to bikes
-            </a>
-        </div>
 
-        <div class="booking-form-layout">
-            <article class="booking-bike-summary">
-                <p class="eyebrow">YOUR SELECTED RIDE</p>
+            <div class="booking-details">
+                <p><strong>Bike:</strong> {{ $bike->name }}</p>
+                <p><strong>Price per day:</strong> ₹{{ number_format($bike->price_per_day, 2) }}</p>
+            </div>
 
-                @if ($bike->image_url)
-                    <img
-                        src="{{ $bike->image_url }}"
-                        alt="{{ $bike->name }}"
-                        class="booking-bike-image"
-                    >
-                @endif
-
-                <h2>{{ $bike->name }}</h2>
-                <p>{{ $bike->brand }} · {{ $bike->category }}</p>
-                <p>{{ $bike->location }}</p>
-
-                <p class="booking-price">
-                    ₹{{ number_format((float) $bike->price_per_day, 2) }}
-                    <span>/ day</span>
-                </p>
-            </article>
-
-            <div class="booking-form-card">
-                <h2>Rental details</h2>
-
-                @if ($errors->any())
-                    <div class="alert alert-error">
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
+            <div class="booking-form-wrapper">
                 <form method="POST" action="{{ route('bookings.store') }}" id="booking-form">
                     @csrf
 
@@ -126,48 +88,67 @@ document.addEventListener('DOMContentLoaded', function () {
     const message = document.getElementById('availability-message');
     const daysDisplay = document.getElementById('rental-days');
     const totalDisplay = document.getElementById('rental-total');
+    const bookingForm = document.getElementById('booking-form');
 
     const pricePerDay = {{ (float) $bike->price_per_day }};
     const availabilityUrl = @json(route('api.bikes.availability', ['bikeId' => $bike->id]));
 
     let availabilityConfirmed = false;
+    let checkedDates = '';
+    let requestNumber = 0;
 
-    function updateEstimate() {
+    function resetAvailability() {
         availabilityConfirmed = false;
+        checkedDates = '';
+        requestNumber++;
         submitButton.disabled = true;
         message.textContent = '';
+    }
 
-        const start = new Date(startInput.value + 'T00:00:00');
-        const end = new Date(endInput.value + 'T00:00:00');
+    function updateEstimate() {
+        resetAvailability();
 
-        if (!startInput.value || !endInput.value || end < start) {
+        const startValue = startInput.value;
+        const endValue = endInput.value;
+
+        endInput.min = startValue || "{{ now()->toDateString() }}";
+
+        if (!startValue || !endValue || endValue < startValue) {
             daysDisplay.textContent = '—';
             totalDisplay.textContent = '—';
             return;
         }
 
+        const start = new Date(startValue + 'T00:00:00');
+        const end = new Date(endValue + 'T00:00:00');
+
         const days = Math.round((end - start) / 86400000) + 1;
+
         daysDisplay.textContent = days + (days === 1 ? ' day' : ' days');
+
         totalDisplay.textContent = '₹' + (days * pricePerDay).toLocaleString('en-IN', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
     }
 
-    startInput.addEventListener('change', function () {
-        endInput.min = startInput.value || startInput.min;
-        updateEstimate();
-    });
-
+    startInput.addEventListener('change', updateEstimate);
     endInput.addEventListener('change', updateEstimate);
 
     checkButton.addEventListener('click', async function () {
-        if (!startInput.value || !endInput.value || endInput.value < startInput.value) {
+        const startValue = startInput.value;
+        const endValue = endInput.value;
+
+        if (!startValue || !endValue || endValue < startValue) {
+            resetAvailability();
             message.textContent = 'Please select valid pickup and return dates.';
-            availabilityConfirmed = false;
-            submitButton.disabled = true;
             return;
         }
+
+        resetAvailability();
+
+        const currentRequest = requestNumber;
+        const requestedDates = startValue + '|' + endValue;
 
         checkButton.disabled = true;
         checkButton.textContent = 'Checking...';
@@ -175,36 +156,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             const url = new URL(availabilityUrl, window.location.origin);
-            url.searchParams.set('start_date', startInput.value);
-            url.searchParams.set('end_date', endInput.value);
+            url.searchParams.set('start_date', startValue);
+            url.searchParams.set('end_date', endValue);
 
             const response = await fetch(url);
             const result = await response.json();
+
+            if (
+                currentRequest !== requestNumber ||
+                requestedDates !== startInput.value + '|' + endInput.value
+            ) {
+                return;
+            }
 
             if (!response.ok) {
                 throw new Error(result.message || 'Unable to check availability.');
             }
 
             message.textContent = result.message;
+
             availabilityConfirmed = result.available === true;
+            checkedDates = availabilityConfirmed ? requestedDates : '';
+
             submitButton.disabled = !availabilityConfirmed;
 
         } catch (error) {
-            message.textContent = error.message || 'Something went wrong. Please try again.';
-            availabilityConfirmed = false;
-            submitButton.disabled = true;
+            if (currentRequest === requestNumber) {
+                message.textContent = error.message || 'Something went wrong. Please try again.';
+                resetAvailability();
+            }
         } finally {
             checkButton.disabled = false;
             checkButton.textContent = 'Check availability';
         }
     });
 
-    document.getElementById('booking-form').addEventListener('submit', function (event) {
-        if (!availabilityConfirmed) {
+    bookingForm.addEventListener('submit', function (event) {
+        const currentDates = startInput.value + '|' + endInput.value;
+
+        if (!availabilityConfirmed || checkedDates !== currentDates) {
             event.preventDefault();
+            resetAvailability();
             message.textContent = 'Please check bike availability before submitting your booking.';
         }
     });
+
+    if (startInput.value || endInput.value) {
+        updateEstimate();
+    }
 });
 </script>
 @endsection

@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingConfirmation;
 use App\Models\Bike;
 use App\Models\Booking;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Carbon\Carbon;
 
 class BookingController extends Controller
 {
@@ -31,6 +33,20 @@ class BookingController extends Controller
             ]);
         }
 
+        // Check admin-blocked dates
+        $hasBlockedDate = $bike->blockedDates()
+            ->whereDate('blocked_date', '>=', $validated['start_date'])
+            ->whereDate('blocked_date', '<=', $validated['end_date'])
+            ->exists();
+
+        if ($hasBlockedDate) {
+            return response()->json([
+                'available' => false,
+                'message' => 'This bike has blocked dates during your selected period.',
+            ]);
+        }
+
+        // Check existing bookings
         $hasConflict = $bike->bookings()
             ->whereIn('status', ['pending', 'confirmed'])
             ->whereDate('start_date', '<=', $validated['end_date'])
@@ -55,7 +71,7 @@ class BookingController extends Controller
         ]);
     }
 
-    // Display booking form for a selected bike
+    // Display booking form
     public function create(int $bikeId): View
     {
         $bike = Bike::findOrFail($bikeId);
@@ -88,6 +104,19 @@ class BookingController extends Controller
                 ]);
             }
 
+            // Prevent bookings on admin-blocked dates
+            $hasBlockedDate = $bike->blockedDates()
+                ->whereDate('blocked_date', '>=', $validated['start_date'])
+                ->whereDate('blocked_date', '<=', $validated['end_date'])
+                ->exists();
+
+            if ($hasBlockedDate) {
+                throw ValidationException::withMessages([
+                    'start_date' => 'This bike has blocked dates during your selected period. Please choose different dates.',
+                ]);
+            }
+
+            // Prevent double bookings
             $hasConflict = $bike->bookings()
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->whereDate('start_date', '<=', $validated['end_date'])
@@ -103,9 +132,7 @@ class BookingController extends Controller
             $startDate = Carbon::parse($validated['start_date']);
             $endDate = Carbon::parse($validated['end_date']);
 
-            // Both start and end dates are included in rental days
             $rentalDays = $startDate->diffInDays($endDate) + 1;
-
             $totalAmount = $rentalDays * (float) $bike->price_per_day;
 
             return Booking::create([
@@ -120,6 +147,12 @@ class BookingController extends Controller
             ]);
         });
 
+        // Send booking confirmation email after successful booking
+        $booking->load(['user', 'bike']);
+
+        Mail::to($booking->user->email)
+            ->send(new BookingConfirmation($booking));
+
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Your booking has been created successfully.',
@@ -131,7 +164,7 @@ class BookingController extends Controller
             ->with('success', 'Your booking request has been submitted!');
     }
 
-    // Display logged-in customer's bookings
+    // Display customer's bookings
     public function index(): View
     {
         $bookings = auth()->user()
