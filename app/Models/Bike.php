@@ -31,4 +31,9 @@ class Bike extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function blockedDates(): HasMany
+    {
+        return $this->hasMany(BlockedDate::class);
+    }
 }

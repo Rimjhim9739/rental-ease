@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminBikeController;
+use App\Http\Controllers\AdminBlockedDateController;
 
 // Public pages
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -60,7 +60,16 @@ Route::middleware(['auth', 'admin'])
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('dashboard');
 
-        // Admin bike management
         Route::resource('bikes', AdminBikeController::class)
             ->except(['show']);
+
+        // Admin blocked-date management
+        Route::get('/blocked-dates', [AdminBlockedDateController::class, 'index'])
+            ->name('blocked-dates.index');
+
+        Route::post('/blocked-dates', [AdminBlockedDateController::class, 'store'])
+            ->name('blocked-dates.store');
+
+        Route::delete('/blocked-dates/{blockedDate}', [AdminBlockedDateController::class, 'destroy'])
+            ->name('blocked-dates.destroy');
     });

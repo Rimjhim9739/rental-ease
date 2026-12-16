@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BookingConfirmation;
 use App\Models\Bike;
 use App\Models\Booking;
+use App\Models\BlockedDate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class BookingApiTest extends TestCase
@@ -65,6 +68,8 @@ class BookingApiTest extends TestCase
     // Test 3: Customer can create a booking
     public function test_customer_can_create_a_booking(): void
     {
+        Mail::fake();
+
         $user = User::factory()->create();
         $bike = $this->createBike();
 
@@ -86,6 +91,11 @@ class BookingApiTest extends TestCase
             'total_amount' => 3000,
             'status' => 'pending',
         ]);
+
+        Mail::assertSent(BookingConfirmation::class, function ($mail) use ($user, $bike) {
+            return $mail->hasTo($user->email)
+                && $mail->booking->bike_id === $bike->id;
+        });
     }
 
     // Test 4: Prevent overlapping bookings
@@ -118,5 +128,54 @@ class BookingApiTest extends TestCase
         $response->assertSessionHasErrors('start_date');
 
         $this->assertDatabaseCount('bookings', 1);
+    }
+
+    // Test 5: Admin-blocked dates are unavailable through API
+    public function test_availability_api_rejects_admin_blocked_dates(): void
+    {
+        $bike = $this->createBike();
+        $blockedDate = now()->addDays(5)->toDateString();
+
+        BlockedDate::create([
+            'bike_id' => $bike->id,
+            'blocked_date' => $blockedDate,
+            'reason' => 'Maintenance',
+        ]);
+
+        $response = $this->getJson(
+            "/api/bikes/{$bike->id}/availability?start_date={$blockedDate}&end_date={$blockedDate}"
+        );
+
+        $response->assertOk()
+            ->assertJson([
+                'available' => false,
+                'message' => 'This bike has blocked dates during your selected period.',
+            ]);
+    }
+
+    // Test 6: Customer cannot book admin-blocked dates
+    public function test_customer_cannot_book_admin_blocked_dates(): void
+    {
+        $user = User::factory()->create();
+        $bike = $this->createBike();
+        $blockedDate = now()->addDays(5)->toDateString();
+
+        BlockedDate::create([
+            'bike_id' => $bike->id,
+            'blocked_date' => $blockedDate,
+            'reason' => 'Maintenance',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->from("/bikes/{$bike->id}/book")
+            ->post('/bookings', [
+                'bike_id' => $bike->id,
+                'start_date' => $blockedDate,
+                'end_date' => $blockedDate,
+            ]);
+
+        $response->assertSessionHasErrors('start_date');
+
+        $this->assertDatabaseCount('bookings', 0);
     }
 }
