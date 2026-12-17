@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+        // Behind Railway's HTTPS proxy: trust X-Forwarded-* so URLs are generated as https
+        $middleware->trustProxies(at: '*');
+
         // Redirect guests to the correct login page
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('admin/*')
