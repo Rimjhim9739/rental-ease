@@ -1,4 +1,4 @@
-﻿
+
 FROM node:22-alpine AS frontend
 
 WORKDIR /app
@@ -11,7 +11,7 @@ RUN npm run build
 
 FROM composer:2 AS composer
 
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
