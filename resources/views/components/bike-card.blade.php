@@ -1,4 +1,3 @@
-
 <article class="bike-card">
     <a class="bike-image-wrap"
        href="{{ auth()->check() ? route('bookings.create', $bike['id']) : route('account') }}"
