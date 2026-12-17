@@ -60,4 +60,4 @@ RUN printf '%s\n' \
 EXPOSE 10000
 
 
-CMD ["sh", "-c", "php artisan config:cache && php artisan migrate --force && php artisan db:seed --force && apache2-foreground"]
+CMD ["sh", "-c", "touch database/database.sqlite && chown -R www-data:www-data database && php artisan config:cache && php artisan migrate --force && php artisan db:seed --force && apache2-foreground"]
