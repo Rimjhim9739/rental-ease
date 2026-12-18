@@ -66,11 +66,19 @@
                 </div>
                 <a class="button button-outline" href="{{ route('bikes') }}">See all bikes <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="bike-grid">
-                @foreach ($featuredBikes as $bike)
-                    @include('components.bike-card', ['bike' => $bike])
-                @endforeach
-            </div>
+            @if ($featuredBikes->isNotEmpty())
+                <div class="bike-grid">
+                    @foreach ($featuredBikes as $bike)
+                        @include('components.bike-card', ['bike' => $bike])
+                    @endforeach
+                </div>
+            @else
+                <div class="empty-state">
+                    <h2>New rides are on the way</h2>
+                    <p>There are no featured bikes at the moment. Please check the full fleet again soon.</p>
+                    <a class="button button-outline" href="{{ route('bikes') }}">Browse all bikes</a>
+                </div>
+            @endif
         </div>
     </section>
 

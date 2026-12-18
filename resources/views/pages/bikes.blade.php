@@ -30,7 +30,7 @@
                     </label>
                     <label class="select-control">
                         <span class="sr-only">Choose a bike type</span>
-                        <select aria-label="Choose a bike type">
+                        <select id="bike-category-filter" aria-label="Choose a bike type">
                             <option>All types</option>
                             <option>Classic</option>
                             <option>Cruiser</option>
@@ -40,19 +40,26 @@
                     </label>
                     <label class="select-control location-select">
                         <span class="sr-only">Choose a location</span>
-                        <select aria-label="Choose a location">
+                        <select id="bike-location-filter" aria-label="Choose a location">
                             <option>All locations</option>
-                            <option>Bengaluru</option>
-                            <option>Hyderabad</option>
-                            <option>Mumbai</option>
+                            @foreach ($bikes->pluck('location')->unique() as $location)
+                                <option value="{{ strtolower($location) }}">{{ $location }}</option>
+                            @endforeach
                         </select>
                     </label>
                 </div>
             </div>
+            <p id="bike-filter-status" class="status-message" role="status" aria-live="polite" hidden></p>
             <div class="bike-grid browse-bike-grid">
                 @foreach ($bikes as $bike)
                     @include('components.bike-card', ['bike' => $bike])
                 @endforeach
+                @if (count($bikes) === 0)
+                    <div class="empty-state filter-empty-state">
+                        <h2>No bikes available right now</h2>
+                        <p>Please check back soon. We are adding more rides to the fleet.</p>
+                    </div>
+                @endif
             </div>
             <div class="browse-note">
                 <span class="note-spark" aria-hidden="true">✳</span>
@@ -60,4 +67,35 @@
             </div>
         </div>
     </section>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const search = document.querySelector('.search-control input');
+    const category = document.getElementById('bike-category-filter');
+    const location = document.getElementById('bike-location-filter');
+    const cards = [...document.querySelectorAll('.browse-bike-grid .bike-card')];
+    const status = document.getElementById('bike-filter-status');
+
+    function filterBikes() {
+        const term = search.value.trim().toLowerCase();
+        const type = category.value.toLowerCase();
+        const place = location.value.toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+            const matches = card.dataset.bikeName.includes(term)
+                && (type === 'all types' || card.dataset.bikeCategory.includes(type))
+                && (place === 'all locations' || card.dataset.bikeLocation === place);
+            card.hidden = !matches;
+            if (matches) visible++;
+        });
+
+        status.hidden = visible > 0 || cards.length === 0;
+        status.textContent = visible === 0
+            ? 'No bikes match your search. Try another name or change the filters.'
+            : visible + (visible === 1 ? ' bike found.' : ' bikes found.');
+    }
+
+    [search, category, location].forEach((control) => control.addEventListener('input', filterBikes));
+});
+</script>
 @endsection

@@ -96,7 +96,7 @@
                         <p>Estimated total: <strong id="rental-total">—</strong></p>
                     </div>
 
-                    <div id="availability-message" role="status" aria-live="polite"></div>
+                    <div id="availability-message" role="status" aria-live="polite" data-state="idle"></div>
 
                     <button type="button" class="button button-outline" id="check-availability">
                         Check availability
@@ -131,10 +131,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let availabilityConfirmed = false;
 
+    function setMessage(text, state = 'idle') {
+        message.textContent = text;
+        message.dataset.state = state;
+    }
+
     function updateEstimate() {
         availabilityConfirmed = false;
         submitButton.disabled = true;
-        message.textContent = '';
+        setMessage('');
 
         const start = new Date(startInput.value + 'T00:00:00');
         const end = new Date(endInput.value + 'T00:00:00');
@@ -162,38 +167,51 @@ document.addEventListener('DOMContentLoaded', function () {
 
     checkButton.addEventListener('click', async function () {
         if (!startInput.value || !endInput.value || endInput.value < startInput.value) {
-            message.textContent = 'Please select valid pickup and return dates.';
+            setMessage('Please select valid pickup and return dates.', 'error');
             availabilityConfirmed = false;
             submitButton.disabled = true;
             return;
         }
 
+        availabilityConfirmed = false;
+        submitButton.disabled = true;
         checkButton.disabled = true;
+        checkButton.setAttribute('aria-busy', 'true');
         checkButton.textContent = 'Checking...';
-        message.textContent = '';
+        setMessage('Checking bike availability...', 'loading');
+        const requestedStart = startInput.value;
+        const requestedEnd = endInput.value;
 
         try {
             const url = new URL(availabilityUrl, window.location.origin);
             url.searchParams.set('start_date', startInput.value);
             url.searchParams.set('end_date', endInput.value);
 
-            const response = await fetch(url);
-            const result = await response.json();
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                throw new Error(result.message || 'Unable to check availability.');
+                throw new Error(result.message || 'Unable to check availability. Please try again.');
             }
 
-            message.textContent = result.message;
+            if (startInput.value !== requestedStart || endInput.value !== requestedEnd) {
+                setMessage('Your dates changed. Please check availability again.', 'error');
+                return;
+            }
+
             availabilityConfirmed = result.available === true;
             submitButton.disabled = !availabilityConfirmed;
+            setMessage(result.message || (availabilityConfirmed ? 'Bike is available.' : 'Bike is not available.'), availabilityConfirmed ? 'success' : 'error');
 
         } catch (error) {
-            message.textContent = error.message || 'Something went wrong. Please try again.';
+            setMessage(error.message || 'Something went wrong. Please try again.', 'error');
             availabilityConfirmed = false;
             submitButton.disabled = true;
         } finally {
             checkButton.disabled = false;
+            checkButton.removeAttribute('aria-busy');
             checkButton.textContent = 'Check availability';
         }
     });
@@ -201,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('booking-form').addEventListener('submit', function (event) {
         if (!availabilityConfirmed) {
             event.preventDefault();
-            message.textContent = 'Please check bike availability before submitting your booking.';
+            setMessage('Please check bike availability before submitting your booking.', 'error');
         }
     });
 });

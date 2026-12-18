@@ -1,44 +1,71 @@
-# RentalEase - Bike Rental Platform
+# RentalEase — Bike Rental Platform
 
-RentalEase is a Laravel-based bike rental web application designed for a Bengaluru-based startup. Customers can browse bikes, check availability and submit rental bookings.
+RentalEase is a Laravel-based bike rental application built for a Bengaluru startup. Customers can explore the available fleet, check date availability, submit rental requests and review their bookings. Administrators can manage the bike fleet and blocked dates.
 
-## Project Overview
+## Application
 
-The application allows customers to explore available bikes, select rental dates and manage their bookings.
+- Live application: https://rental-ease-production.up.railway.app/
+- Source code: https://github.com/Rimjhim9739/rental-ease
 
-## Features
+## Main features
 
-### Frontend
-- Home page with introductory content.
-- Browse Bikes page with bike listings.
-- Bike cards with images and rental prices.
-- Sign In and Create Account pages.
-- Responsive page layouts.
+### Customer experience
+- Responsive home page and bike catalogue.
+- Search bikes by name and filter by bike category and location.
+- Customer registration, login and logout.
+- Date selection with rental duration and price estimate.
+- Availability check before a booking can be submitted.
+- Booking history with status, dates and payment information.
+- Clear empty states when there are no featured bikes, no catalogue results or no customer bookings.
 
-### Backend
-- User registration, login and logout.
-- Database-backed bike listings.
-- Bike and Booking models.
-- Date-based bike availability checking.
-- Authenticated booking creation.
-- Automatic rental price calculation.
-- Customer booking history.
-- Prevention of overlapping bookings.
+### Booking feedback and validation
+- Availability checks show a visible loading message and disable the check button while the request is in progress.
+- Successful availability checks and unavailable dates show distinct status messages.
+- Network/server errors are caught and displayed with a retry path.
+- Changing dates invalidates the previous availability confirmation; stale responses cannot enable submission for different dates.
+- The booking submit button stays disabled until the current date selection has been confirmed as available.
+- Server-side validation and booking-conflict checks remain in place when a booking is submitted.
 
-Week 2 - Backend Implementation`n`n- User registration, login and logout.`n- Database-backed bike listings.`n- Bike availability API: GET /api/bikes/{bikeId}/availability`n- Bike listing API: GET /api/bikes`n- Authenticated booking creation and booking history.`n- Prevention of overlapping bookings.`n- Automated tests: 8 passed.`n`n### Pending Features`n- Booking confirmation emails.`n- Admin dashboard and date blocking.`n- Further mobile responsiveness verification."
-## API Endpoints
+### Administrator experience
+- Protected admin login and dashboard.
+- Bike fleet management.
+- Blocked-date management to prevent bookings on unavailable dates.
 
-- GET /api/bikes - List available bikes.
-- GET /api/bikes/{bikeId}/availability - Check bike availability.
+## Responsive design and accessibility
 
-## Testing
+The shared layout includes the mobile viewport setting and an accessible navigation toggle. The stylesheet contains responsive breakpoints for tablet and mobile widths, including a narrow-screen layout. Bike cards and form layouts adapt to smaller screens. Status feedback uses live regions, and reduced-motion preferences are respected.
 
-Run tests using: php artisan test
+## Technology
 
-Latest verified result: 8 tests passed.
+- Laravel / PHP
+- Blade templates
+- HTML, CSS and JavaScript
+- Vite asset bundling
+- Database-backed Eloquent models
+- Railway deployment using Docker
 
-## Pending Features
+## API endpoints
 
-- Booking confirmation emails.
-- Admin dashboard and date blocking.
-- Mobile responsiveness verification.
+- `GET /api/bikes` — retrieve bike listings.
+- `GET /api/bikes/{bikeId}/availability` — check availability for a bike and date range.
+
+## Verification
+
+Run the automated test suite from the project directory:
+
+```bash
+php artisan test
+```
+
+Build frontend assets:
+
+```bash
+npm install
+npm run build
+```
+
+Before release, verify the home page, catalogue search/filter, mobile navigation, empty catalogue and booking-history states, availability loading/success/error states, and the customer booking flow at desktop and mobile widths.
+
+## Demo walkthrough
+
+The short screen-recorded walkthrough demonstrates the deployed application and the customer journey from browsing bikes to checking dates and reviewing bookings.

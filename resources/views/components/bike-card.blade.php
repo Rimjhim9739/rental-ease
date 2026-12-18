@@ -1,4 +1,4 @@
-<article class="bike-card">
+<article class="bike-card" data-bike-name="{{ strtolower($bike['name']) }}" data-bike-category="{{ strtolower($bike['category']) }}" data-bike-location="{{ strtolower($bike['location']) }}">
     <a class="bike-image-wrap"
        href="{{ auth()->check() ? route('bookings.create', $bike['id']) : route('account') }}"
        aria-label="View {{ $bike['name'] }}">
