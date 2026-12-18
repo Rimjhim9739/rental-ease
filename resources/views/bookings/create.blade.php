@@ -187,11 +187,9 @@ document.addEventListener('DOMContentLoaded', function () {
             url.searchParams.set('start_date', startInput.value);
             url.searchParams.set('end_date', endInput.value);
 
-            if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
-                const response = await fetch(url, {
-                headers: { 'Accept': 'application/json' },
-                    signal: AbortSignal.timeout(10000)
-                });
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/json' }
+            });
             const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
