@@ -1,0 +1,62 @@
+name: RentalEase milestone verification
+
+on:
+  push:
+    branches:
+      - revision/week3-week4-ui-feedback
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, xml, curl, zip, bcmath
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          mkdir -p database
+          touch database/database.sqlite
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Run automated tests
+        run: php artisan test
+
+      - name: Package source ZIP
+        if: success()
+        run: git archive --format=zip --output=RentalEase-Milestone-Revision.zip HEAD
+
+      - name: Upload verified source ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RentalEase-Milestone-Revision
+          path: RentalEase-Milestone-Revision.zip
+          if-no-files-found: error
+          retention-days: 14
