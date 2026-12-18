@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f5f3ef">
     <title>@yield('title', 'RentalEase') — Bike rentals, made easy</title>
     <meta name="description" content="@yield('meta_description', 'Find your ride with RentalEase. Explore bikes and scooters for your next city trip or weekend escape.')">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/milestone-feedback.css', 'resources/js/app.js'])
 </head>
 <body>
     <header class="site-header">
