@@ -1,0 +1,25 @@
+/* Milestone UI feedback: accessible status, empty and responsive states */
+.status-message { margin: 16px 0; padding: 13px 15px; border: 1px solid #e7e4dc; border-radius: 5px; background: #fff; color: #55534e; font-size: 13px; line-height: 1.6; }
+.status-message[hidden], .bike-card[hidden] { display: none !important; }
+.status-message--error { border-color: #efc4b9; background: #fff6f3; color: #9b351d; }
+.status-message--success { border-color: #c9dfc3; background: #f5fbf3; color: #315d2b; }
+.empty-state { margin: 28px 0; padding: 36px 22px; border: 1px dashed #d7d4cb; border-radius: 6px; background: rgba(255,255,255,.65); text-align: center; }
+.empty-state h2 { margin: 0 0 9px; font-size: 24px; letter-spacing: -.04em; }
+.empty-state p { max-width: 470px; margin: 0 auto 19px; color: #77746e; font-size: 13px; line-height: 1.7; }
+.filter-empty-state { grid-column: 1 / -1; }
+.button:disabled { cursor: wait; opacity: .65; transform: none; }
+#availability-message { min-height: 1.5em; margin: 10px 0; color: #55534e; font-size: 12px; line-height: 1.5; }
+#availability-message[data-state="error"] { color: #a43820; }
+#availability-message[data-state="success"] { color: #386b32; }
+#availability-message[data-state="loading"] { color: #77746e; }
+@media (max-width: 720px) {
+  .empty-state { padding: 27px 17px; }
+  .empty-state h2 { font-size: 21px; }
+  .browse-toolbar, .filter-controls { min-width: 0; }
+  .filter-controls > * { min-width: 0; }
+  .booking-form-layout { grid-template-columns: 1fr; }
+  .booking-form-card, .booking-bike-summary { min-width: 0; }
+  .booking-form-card input, .booking-form-card textarea, .booking-form-card select { max-width: 100%; }
+  .booking-list { gap: 14px; }
+  .booking-details { grid-template-columns: 1fr; }
+}
